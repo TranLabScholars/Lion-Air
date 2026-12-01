@@ -57,7 +57,7 @@ bash build-run.sh
 |----------------------|-----------------------|
 | Lion Air Dashboard | http://localhost:3000 | 
 | API Server                | http://localhost:8080 |
-| Microsoft SQL Server           | http://localhost:1433 |
+| PostgreSQL           | http://localhost:5432|
 
 
 [//]: # (### Project Structure)

@@ -30,13 +30,14 @@ public class SensorController {
     }
 
     /**
-     * Remove a sensor
+     * Soft delete a sensor
      * @param sensorIndex
      * @return Sensor information
      */
     @PutMapping("/{sensorIndex}")
-    public ResponseEntity<Optional<Sensor>> update(@PathVariable String sensorIndex) {
-        return ResponseEntity.ok(sensorService.removeSensor(sensorIndex));
+    public ResponseEntity<Void> delete(@PathVariable String sensorIndex) {
+        sensorService.removeSensor(sensorIndex);
+        return ResponseEntity.noContent().build();
     }
 
     /**

@@ -28,20 +28,17 @@ export function setActiveSensor(sensorIndex) {
   try { localStorage.setItem(ACTIVE_KEY, String(sensorIndex)); } catch (e) { /* ignore */ }
 }
 
-// ── Backend ───────────────────────────────────────────────────────────────
-async function backendFetch(url, options) {
+// Get sensor from the backend
+async function backendFetch(url, options = {}) {
   let res;
   try {
-    res = await fetch(url, options);
+    res = await fetch(url, { ...options, headers: { Accept: 'application/json', ...options.headers } });
   } catch (e) {
-    console.error('[backend] request failed:', options?.method || 'GET', url, e);
-    throw new Error(
-      `Request to ${url} was blocked or failed (${e.message}). ` +
-      'Check the browser console: a CORS error means the backend rejected the preflight.',
-    );
+    throw new Error(`Could not reach the server (${e.message}).`);
   }
   if (!res.ok) {
-    throw new Error((await res.text()) || `Backend error ${res.status}`);
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.message || `Request failed (${res.status})`);
   }
   return res;
 }

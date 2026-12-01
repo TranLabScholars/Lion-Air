@@ -39,7 +39,7 @@ const routes = [
     path: '/sensor-registration',
     icon: icon(MdAdd),
     component: <SensorRegistration />,
-  },
+  }
 ];
 
 export default routes;
