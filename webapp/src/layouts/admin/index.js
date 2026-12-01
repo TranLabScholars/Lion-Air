@@ -151,6 +151,11 @@ export default function Dashboard(props) {
                     path="/"
                     element={<Navigate to="/admin/default" replace />}
                   />
+                  <Route
+                    path="*"
+                    element={<Navigate to="/admin/default" replace />}
+                  />
+
                 </Routes>
               </Box>
             ) : null}

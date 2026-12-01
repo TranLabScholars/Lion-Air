@@ -40,7 +40,7 @@ export default function SensorRegistration() {
       await registerSensor({
         sensorName: form.sensorName.trim(),
         sensorIndex: form.sensorIndex.trim(),
-        sensorType: form.sensorType,
+        sensorType: form.sensorType.toUpperCase(),
         location: form.location.trim(),
         readKey: form.readKey.trim(),
       });
@@ -61,11 +61,11 @@ export default function SensorRegistration() {
   };
 
   return (
-    <Box pt={{ base: '130px', md: '80px', xl: '80px' }}>
+    <Box pt={{ base: '130px', md: '80px', xl: '80px' }}  width="100%">
       <Text color="secondaryGray.600" mb="20px">
         Add a PurpleAir sensor to track it on the dashboard.
       </Text>
-      <Panel maxW="720px">
+      <Panel width="60%" maxW="70%" justifySelf={"center"}>
         <form onSubmit={submit} noValidate>
           <SimpleGrid columns={{ base: 1, md: 2 }} gap="18px">
             <FormControl isInvalid={!!errors.sensorName} isRequired>
@@ -97,7 +97,7 @@ export default function SensorRegistration() {
               <Input value={form.readKey} onChange={set('readKey')} placeholder="Leave empty for public sensors" autoComplete="off" />
             </FormControl>
           </SimpleGrid>
-          <Button type="submit" colorScheme="purple" mt="24px" isLoading={submitting} loadingText="Checking sensor">
+          <Button type="submit" colorScheme="purple" mt="24px" justifyItems="center" width="full" isLoading={submitting} loadingText="Checking sensor">
             Add sensor
           </Button>
         </form>

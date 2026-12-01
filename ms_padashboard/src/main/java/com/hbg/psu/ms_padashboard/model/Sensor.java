@@ -1,15 +1,22 @@
 
 package com.hbg.psu.ms_padashboard.model;
 
+import com.hbg.psu.ms_padashboard.model.enums.SensorStatus;
+import com.hbg.psu.ms_padashboard.model.enums.SensorType;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Data
+@AllArgsConstructor
 @Entity
 @Table(name = "sensors")
+@NoArgsConstructor
 public class Sensor {
 
     @Id
@@ -22,8 +29,9 @@ public class Sensor {
     @Column(name = "sensorName", nullable = false)
     private String sensorName;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "sensorType", nullable = false)
-    private String sensorType;
+    private SensorType sensorType;
 
     @Column(name = "readKey")
     private String readKey;
@@ -37,8 +45,9 @@ public class Sensor {
     @Column(name = "updatedAt", nullable = false)
     private Instant updatedAt;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    private String status;
+    private SensorStatus status;
 
     @PrePersist
     protected void onCreate() {
@@ -49,7 +58,7 @@ public class Sensor {
         Instant now = Instant.now();
         createdAt = now;
         updatedAt = now;
-        status="Active";
+        status=SensorStatus.ACTIVE;
     }
 
     @PreUpdate

@@ -49,10 +49,17 @@ function mergeChannels(a, b) {
 }
 
 // ── Public API ─────────────────────────────────────────────────────────────
+// PurpleAir keeps returning a dead sensor's last values, so "last_seen" decides if it is online.
+// Sensors report about every 2 minutes; past this age we treat the sensor as offline.
+const OFFLINE_AFTER_SECONDS = 30 * 60;
+
 export async function fetchSensor(index, readKey) {
   const { sensor: s } = await request(`/sensors/${index}`, { fields: CURRENT_FIELDS, read_key: readKey });
   const st = s.stats || {};
   const avg = (k) => st[k] ?? s[k];
+
+  const offline = !s.last_seen || (Date.now() / 1000 - s.last_seen) > OFFLINE_AFTER_SECONDS;
+  const live = (v) => (offline ? null : v); // offline sensors show no readings, only when they were last seen
 
   return {
     index: s.sensor_index,
@@ -60,15 +67,16 @@ export async function fetchSensor(index, readKey) {
     latitude: s.latitude,
     longitude: s.longitude,
     lastSeen: s.last_seen,
-    pm1: s['pm1.0_atm'],
-    pm25: s['pm2.5_atm'],
-    pm10: s['pm10.0_atm'],
-    pm25_10min: avg('pm2.5_10minute'),
-    pm25_60min: avg('pm2.5_60minute'),
-    pm25_24h: avg('pm2.5_24hour'),
-    tempF: s.temperature,
-    humidity: s.humidity,
-    pressure: s.pressure,
+    offline,
+    pm1: live(s['pm1.0_atm']),
+    pm25: live(s['pm2.5_atm']),
+    pm10: live(s['pm10.0_atm']),
+    pm25_10min: live(avg('pm2.5_10minute')),
+    pm25_60min: live(avg('pm2.5_60minute')),
+    pm25_24h: live(avg('pm2.5_24hour')),
+    tempF: live(s.temperature),
+    humidity: live(s.humidity),
+    pressure: live(s.pressure),
   };
 }
 
