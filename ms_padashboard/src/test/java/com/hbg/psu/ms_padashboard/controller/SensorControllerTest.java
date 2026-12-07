@@ -19,6 +19,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -88,13 +92,15 @@ class SensorControllerTest {
     }
 
     @Test
-    void findAllReturnsTheList() throws Exception {
-        when(sensorService.findAll()).thenReturn(List.of(sensor()));
+    void findAllReturnsThePage() throws Exception {
+        Page<Sensor> page = new PageImpl<>(List.of(sensor()));
+
+        when(sensorService.findAll(any(Pageable.class))).thenReturn(page);
 
         mockMvc.perform(get("/api/v1/sensors"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(1))
-            .andExpect(jsonPath("$[0].sensorName").value("Stacks"));
+            .andExpect(jsonPath("$.content.length()").value(1))
+            .andExpect(jsonPath("$.content[0].sensorName").value("Stacks"));
     }
 
     @Test

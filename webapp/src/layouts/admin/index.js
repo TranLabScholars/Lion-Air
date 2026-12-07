@@ -18,6 +18,15 @@ export default function Dashboard(props) {
   const [fixed] = useState(false);
   const [toggleSidebar, setToggleSidebar] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+
+  // Content width: full on phones, always beside the 80px rail on tablets (md to xl),
+  // and at xl it follows the sidebar's collapsed/expanded state.
+  const contentWidth = {
+    base: '100%',
+    md: 'calc( 100% - 80px )',
+    xl: sidebarCollapsed ? 'calc( 100% - 80px )' : 'calc( 100% - 290px )',
+  };
+
   // functions for changing the states from components
   const getRoute = () => {
     return location.pathname !== '/admin/full-screen-maps';
@@ -108,7 +117,7 @@ export default function Dashboard(props) {
         <SidebarContext.Provider
           value={{ toggleSidebar, setToggleSidebar, sidebarCollapsed, setSidebarCollapsed }}
         >
-          <Sidebar routes={routes} display="none" {...rest} />
+          <Sidebar routes={routes} {...rest} />
           <Box
             float="right"
             minHeight="100vh"
@@ -116,8 +125,8 @@ export default function Dashboard(props) {
             overflow="auto"
             position="relative"
             maxHeight="100%"
-            w={{ base: '100%', xl: sidebarCollapsed ? 'calc( 100% - 80px )' : 'calc( 100% - 290px )' }}
-            maxWidth={{ base: '100%', xl: sidebarCollapsed ? 'calc( 100% - 80px )' : 'calc( 100% - 290px )' }}
+            w={contentWidth}
+            maxWidth={contentWidth}
             transition="all 0.33s cubic-bezier(0.685, 0.0473, 0.346, 1)"
             transitionDuration=".2s, .2s, .35s"
             transitionProperty="top, bottom, width"
@@ -153,7 +162,7 @@ export default function Dashboard(props) {
                   />
                   <Route
                     path="*"
-                    element={<Navigate to="/admin/default" replace />}
+                    element={<Navigate to="/admin/full-screen-maps" replace />}
                   />
 
                 </Routes>

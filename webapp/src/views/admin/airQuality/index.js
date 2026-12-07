@@ -389,7 +389,7 @@ export default function AirQualityDashboard() {
               <option value="all">All sensors</option>
               {items.map((i) => (
                 <option key={i.sensor.id || i.sensor.sensorIndex} value={String(i.sensor.sensorIndex)}>
-                  {sensorLabel(i)}{i.sensor.location ? ` · ${i.sensor.location}` : ''}
+                  {sensorLabel(i)}
                 </option>
               ))}
             </Select>

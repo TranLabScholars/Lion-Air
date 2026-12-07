@@ -61,47 +61,52 @@ export default function SensorRegistration() {
   };
 
   return (
-    <Box pt={{ base: '130px', md: '80px', xl: '80px' }}  width="100%">
+    <Box
+      pt={{ base: '130px', md: '80px', xl: '80px' }}
+      w="100%"
+      maxW={{ base: '100%', md: '750px', '2xl': '900px' }}
+      mx="auto"
+    >
       <Text color="secondaryGray.600" mb="20px">
         Add a PurpleAir sensor to track it on the dashboard.
       </Text>
-      <Panel width="60%" maxW="70%" justifySelf={"center"}>
-        <form onSubmit={submit} noValidate>
-          <SimpleGrid columns={{ base: 1, md: 2 }} gap="18px">
-            <FormControl isInvalid={!!errors.sensorName} isRequired>
-              <FormLabel>Sensor name</FormLabel>
-              <Input value={form.sensorName} onChange={set('sensorName')} placeholder="1st Floor sensor" />
-              <FormErrorMessage>{errors.sensorName}</FormErrorMessage>
-            </FormControl>
-            <FormControl isInvalid={!!errors.sensorIndex} isRequired>
-              <FormLabel>Sensor index</FormLabel>
-              <Input value={form.sensorIndex} onChange={set('sensorIndex')} inputMode="numeric" placeholder="123456" />
-              {errors.sensorIndex
-                ? <FormErrorMessage>{errors.sensorIndex}</FormErrorMessage>
-                : <FormHelperText>Found in the sensor's URL on map.purpleair.com.</FormHelperText>}
-            </FormControl>
-            <FormControl isInvalid={!!errors.location} isRequired>
-              <FormLabel>Location</FormLabel>
-              <Input value={form.location} onChange={set('location')} placeholder="Penn State Harrisburg" />
-              <FormErrorMessage>{errors.location}</FormErrorMessage>
-            </FormControl>
-            <FormControl>
-              <FormLabel>Sensor type</FormLabel>
-              <Select value={form.sensorType} onChange={set('sensorType')}>
-                <option>Indoor</option>
-                <option>Outdoor</option>
-              </Select>
-            </FormControl>
-            <FormControl gridColumn={{ md: 'span 2' }}>
-              <FormLabel>Read key (private sensors only)</FormLabel>
-              <Input value={form.readKey} onChange={set('readKey')} placeholder="Leave empty for public sensors" autoComplete="off" />
-            </FormControl>
-          </SimpleGrid>
-          <Button type="submit" colorScheme="purple" mt="24px" justifyItems="center" width="full" isLoading={submitting} loadingText="Checking sensor">
-            Add sensor
-          </Button>
-        </form>
-      </Panel>
+        <Panel width="100%">
+          <form onSubmit={submit} noValidate>
+            <SimpleGrid columns={{ base: 1}} gap="18px">
+              <FormControl isInvalid={!!errors.sensorName} isRequired>
+                <FormLabel>Sensor name</FormLabel>
+                <Input value={form.sensorName} onChange={set('sensorName')} placeholder="1st Floor sensor" />
+                <FormErrorMessage>{errors.sensorName}</FormErrorMessage>
+              </FormControl>
+              <FormControl isInvalid={!!errors.sensorIndex} isRequired>
+                <FormLabel>Sensor index</FormLabel>
+                <Input value={form.sensorIndex} onChange={set('sensorIndex')} inputMode="numeric" placeholder="123456" />
+                {errors.sensorIndex
+                  ? <FormErrorMessage>{errors.sensorIndex}</FormErrorMessage>
+                  : <FormHelperText>Found in the sensor's URL on map.purpleair.com.</FormHelperText>}
+              </FormControl>
+              <FormControl isInvalid={!!errors.location} isRequired>
+                <FormLabel>Location</FormLabel>
+                <Input value={form.location} onChange={set('location')} placeholder="Penn State Harrisburg" />
+                <FormErrorMessage>{errors.location}</FormErrorMessage>
+              </FormControl>
+              <FormControl>
+                <FormLabel>Sensor type</FormLabel>
+                <Select value={form.sensorType} onChange={set('sensorType')}>
+                  <option>Indoor</option>
+                  <option>Outdoor</option>
+                </Select>
+              </FormControl>
+              <FormControl>
+                <FormLabel>Read key (private sensors only)</FormLabel>
+                <Input value={form.readKey} onChange={set('readKey')} placeholder="Leave empty for public sensors" autoComplete="off" />
+              </FormControl>
+            </SimpleGrid>
+            <Button type="submit" colorScheme="purple" mt="24px" justifyItems="center" width="full" isLoading={submitting} loadingText="Checking sensor">
+              Add sensor
+            </Button>
+          </form>
+        </Panel>
     </Box>
   );
 }

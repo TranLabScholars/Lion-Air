@@ -1,17 +1,18 @@
 package com.hbg.psu.ms_padashboard.service;
 
 import com.hbg.psu.ms_padashboard.model.Sensor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface SensorService {
     /**
-     * METHOD: Retrieve sensor list
+     * METHOD: Retrieve sensor page
      * Return a list of all active sensors
-     * @return List of sensors
+     * @return Page of sensors
      */
-    List<Sensor> findAll();
+    Page<Sensor> findAll(Pageable pageable);
 
     /**
      * METHOD: Retrieve one sensor

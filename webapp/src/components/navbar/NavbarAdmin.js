@@ -9,7 +9,7 @@ import { SidebarContext } from 'contexts/SidebarContext';
 // border + left padding push its text inward, so the card is shifted left by exactly that
 // inset, which lines the breadcrumb up with the page title below it.
 const BORDER = 1.5;
-const INSET_PAD = 4;
+const INSET_PAD = 0;
 const INSET = BORDER + INSET_PAD;
 const CONTENT_PAD = 30;
 const RIGHT_GAP = 30;
@@ -38,9 +38,9 @@ export default function AdminNavbar(props) {
   // Here are all the props that may change depending on navbar's type or state.(secondary, variant, scrolled)
   let mainText = useColorModeValue('navy.700', 'white');
   let secondaryText = useColorModeValue('gray.700', 'white');
-  let navbarPosition = 'fixed';
+  let navbarPosition = 'absolute';
   let navbarFilter = 'none';
-  let navbarBackdrop = 'blur(20px)';
+  let navbarBackdrop = 'white';
   let navbarShadow = 'none';
   let navbarBg = useColorModeValue('rgba(244, 247, 254, 0.2)', 'rgba(11,20,55,0.5)');
   let navbarBorder = 'transparent';
@@ -78,22 +78,19 @@ export default function AdminNavbar(props) {
       mt={secondaryMargin}
       pb='8px'
       right={{ base: '12px', md: '30px', lg: '30px', xl: '30px' }}
-      px={{
-        sm: paddingX,
-        md: '10px'
-      }}
-      ps={{
-        xl: `${INSET_PAD}px`
-      }}
+      px={{ sm: paddingX }}
+      ps={{ md: `${INSET_PAD}px` }}
+      pe={{ md: '10px' }}
       pt='8px'
       top={{ base: '12px', md: '16px', lg: '20px', xl: '20px' }}
       w={{
-        base: 'calc(100vw - 6%)',
-        md: 'calc(100vw - 8%)',
-        lg: 'calc(100vw - 6%)',
+        base: "calc(100vw - 6%)",
+        md: navbarWidth(true),
+        lg: navbarWidth(true),
         xl: xlWidth,
-        '2xl': xlWidth
-      }}>
+        "2xl": xlWidth,
+      }}
+      >
       <Flex
         w='100%'
         flexDirection={{
