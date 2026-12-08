@@ -1,5 +1,6 @@
 package com.hbg.psu.ms_padashboard.services;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
@@ -16,23 +17,27 @@ import java.util.Optional;
 
 import com.hbg.psu.ms_padashboard.controller.SensorController;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.hbg.psu.ms_padashboard.config.RateLimitFilter; // adjust to where you put the filter
+import com.hbg.psu.ms_padashboard.config.RateLimitFilter;
 import com.hbg.psu.ms_padashboard.model.Sensor;
 import com.hbg.psu.ms_padashboard.model.enums.SensorStatus;
 import com.hbg.psu.ms_padashboard.model.enums.SensorType;
 import com.hbg.psu.ms_padashboard.service.SensorService;
 
-// The rate limiter is excluded so these tests can't trip it; it has its own test.
 @WebMvcTest(
     controllers = SensorController.class,
     excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = RateLimitFilter.class))
@@ -90,13 +95,22 @@ class SensorControllerTest {
     }
 
     @Test
-    void findAllReturnsTheList() throws Exception {
-        when(sensorService.findAll()).thenReturn(List.of(sensor()));
+    void findAllReturnsThePage() throws Exception {
+        Instant now = Instant.now();
+        List<Sensor> sensors = List.of(new Sensor("ABC123", "325544", "Stacks", SensorType.INDOOR,
+            "123456ABCDEF", "Penn State", now, now, SensorStatus.ACTIVE));
+        Page<Sensor> page = new PageImpl<>(sensors, PageRequest.of(0, 10), sensors.size());
 
-        mockMvc.perform(get("/api/v1/sensors"))
+        when(sensorService.findAll(any(Pageable.class))).thenReturn(page);
+
+        mockMvc.perform(get("/api/v1/sensors").param("page", "0").param("size", "10"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(1))
-            .andExpect(jsonPath("$[0].sensorName").value("Stacks"));
+            .andExpect(jsonPath("$.content.length()").value(1))
+            .andExpect(jsonPath("$.content[0].sensorName").value("Stacks"));
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(sensorService).findAll(captor.capture());
+        assertThat(captor.getValue().getPageSize()).isEqualTo(10);
     }
 
     @Test

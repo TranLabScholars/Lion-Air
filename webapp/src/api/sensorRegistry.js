@@ -56,13 +56,14 @@ function normalize(s, keys) {
   };
 }
 
-export async function fetchSensors() {
-  const res = await backendFetch(SENSORS_URL);
+export async function fetchSensors({ page = 0, size = 100 } = {}) {
+  const res = await backendFetch(`${SENSORS_URL}?page=${page}&size=${size}`);
   const data = await res.json();
   const list = Array.isArray(data) ? data : data.content || [];
   const keys = readKeyMap();
   return list.map((s) => normalize(s, keys));
 }
+
 export function clearActiveSensor() {
   try { localStorage.removeItem(ACTIVE_KEY); } catch (e) { /* ignore */ }
 }

@@ -6,6 +6,9 @@ import com.hbg.psu.ms_padashboard.repository.SensorRepository;
 import com.hbg.psu.ms_padashboard.service.SensorService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -60,9 +63,10 @@ public class SensorServiceImpl implements SensorService {
      * @return List of sensors
      */
     @Override
-    public List<Sensor> findAll() {
+    public Page<Sensor> findAll(Pageable pageable) {
         // Return all sensors with active status
-        return sensorRepository.findByStatus(SensorStatus.ACTIVE);
+
+        return sensorRepository.findByStatus(SensorStatus.ACTIVE, pageable);
     }
 
     /**

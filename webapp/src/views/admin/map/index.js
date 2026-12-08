@@ -130,7 +130,7 @@ export default function SensorMap() {
 
       <Panel p="8px">
         <Skeleton isLoaded={!loading} minH="520px" borderRadius="12px">
-          <Box h="520px" borderRadius="12px" overflow="hidden">
+          <Box h="80svh" borderRadius="12px" overflow="hidden">
             <MapContainer
               center={savedView ? savedView.center : [40.2, -76.8]}
               zoom={savedView ? savedView.zoom : 10}

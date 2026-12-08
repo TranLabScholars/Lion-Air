@@ -10,6 +10,7 @@ import {
   IconButton,
   Tooltip,
   useColorModeValue,
+  useBreakpointValue,
   DrawerOverlay,
   useDisclosure,
   DrawerContent,
@@ -41,6 +42,7 @@ const flattenRoutes = (routes) =>
   });
 
 // Icon-only navigation shown while the sidebar is collapsed.
+// `onExpand` is optional: when omitted (tablet-size screens), no expand button is shown.
 function CollapsedRail({ routes, onExpand }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -50,15 +52,17 @@ function CollapsedRail({ routes, onExpand }) {
 
   return (
     <Flex direction='column' align='center' pt='20px' gap='8px'>
-      <Tooltip label='Expand menu' placement='right' hasArrow>
-        <IconButton
-          aria-label='Expand menu'
-          icon={<Icon as={MdMenu} boxSize='22px' />}
-          variant='ghost'
-          onClick={onExpand}
-          mb='12px'
-        />
-      </Tooltip>
+      {onExpand && (
+        <Tooltip label='Expand menu' placement='right' hasArrow>
+          <IconButton
+            aria-label='Expand menu'
+            icon={<Icon as={MdMenu} boxSize='22px' />}
+            variant='ghost'
+            onClick={onExpand}
+            mb='12px'
+          />
+        </Tooltip>
+      )}
       {flattenRoutes(routes).map((r) => {
         const to = r.layout + r.path;
         const active = location.pathname.startsWith(to);
@@ -84,6 +88,10 @@ function Sidebar(props) {
   const { routes } = props;
   const { sidebarCollapsed, setSidebarCollapsed } = useContext(SidebarContext);
 
+  // Below xl the sidebar is always the small rail; at xl the user's toggle decides.
+  const isXl = useBreakpointValue({ base: false, xl: true });
+  const collapsed = !isXl || sidebarCollapsed;
+
   let variantChange = "0.2s linear";
   let shadow = useColorModeValue(
     "14px 17px 40px 4px rgba(112, 144, 176, 0.08)",
@@ -94,22 +102,27 @@ function Sidebar(props) {
   let sidebarMargins = "0px";
 
   // SIDEBAR
+  // Hidden on phones (below md), where the hamburger drawer is used instead.
   return (
-    <Box display={{ sm: "none", xl: "block" }} w="100%" position='fixed' minH='100%'>
+    <Box
+      display={{ base: "none", md: "block" }}
+      w="100%"
+      position='fixed'
+      minH='100%'>
       <Box
         bg={sidebarBg}
         transition={variantChange}
-        w={sidebarCollapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH}
+        w={collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH}
         h='100vh'
         m={sidebarMargins}
         minH='100%'
         overflowX='hidden'
         position='relative'
         boxShadow={shadow}>
-        {sidebarCollapsed ? (
+        {collapsed ? (
           <CollapsedRail
             routes={routes}
-            onExpand={() => setSidebarCollapsed(false)}
+            onExpand={isXl ? () => setSidebarCollapsed(false) : undefined}
           />
         ) : (
           <>
@@ -152,8 +165,9 @@ export function SidebarResponsive(props) {
   // let isWindows = navigator.platform.startsWith("Win");
   //  BRAND
 
+  // Hamburger drawer is only for phones (below md); larger screens have the rail/sidebar.
   return (
-    <Flex display={{ sm: "flex", xl: "none" }} alignItems='center'>
+    <Flex display={{ base: "flex", md: "none" }} alignItems='center'>
       <Flex ref={btnRef} w='max-content' h='max-content' onClick={onOpen}>
         <Icon
           as={IoMenuOutline}
